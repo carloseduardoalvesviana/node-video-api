@@ -1,0 +1,131 @@
+# Node do Zero — API de Vídeos
+
+API REST simples para cadastrar, listar, atualizar e remover vídeos, construída com **Node.js**, **Fastify** e **PostgreSQL** (via [Neon](https://neon.tech)).
+
+## Tecnologias
+
+- [Node.js](https://nodejs.org) (ES Modules, `--watch` e `--env-file` nativos — requer Node 20.6+)
+- [Fastify](https://fastify.dev) — framework HTTP
+- [@neondatabase/serverless](https://github.com/neondatabase/serverless) — driver PostgreSQL serverless
+
+## Estrutura do projeto
+
+```
+.
+├── server.js               # Servidor Fastify e definição das rotas
+├── db.js                   # Conexão com o banco (Neon) via DATABASE_URL
+├── database-postgresql.js  # Camada de acesso a dados com PostgreSQL
+├── database-memory.js      # Alternativa em memória (sem banco), útil para testes
+├── create-table.js         # Script que (re)cria a tabela `videos`
+└── routes.http             # Exemplos de requisições (extensão REST Client)
+```
+
+## Pré-requisitos
+
+- Node.js 20.6 ou superior
+- Um banco PostgreSQL (por exemplo, um projeto gratuito no Neon)
+
+## Configuração
+
+1. Instale as dependências:
+
+   ```bash
+   npm install
+   ```
+
+2. Crie um arquivo `.env` na raiz do projeto:
+
+   ```env
+   DATABASE_URL=postgresql://usuario:senha@host/banco?sslmode=require
+   PORT=3333
+   ```
+
+3. Crie a tabela `videos`:
+
+   ```bash
+   npm run create-table
+   ```
+
+   > ⚠️ Esse script executa `DROP TABLE IF EXISTS videos` antes de criar a tabela, então **apaga todos os dados existentes**.
+
+4. Inicie o servidor em modo de desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+   A API ficará disponível em `http://localhost:3333`.
+
+## Modelo de dados
+
+| Campo         | Tipo      | Descrição                     |
+| ------------- | --------- | ----------------------------- |
+| `id`          | `TEXT`    | UUID gerado automaticamente   |
+| `title`       | `TEXT`    | Título do vídeo               |
+| `description` | `TEXT`    | Descrição do vídeo            |
+| `duration`    | `INTEGER` | Duração (em segundos)         |
+
+## Rotas
+
+| Método   | Rota           | Descrição                                   | Resposta         |
+| -------- | -------------- | ------------------------------------------- | ---------------- |
+| `POST`   | `/videos`      | Cria um vídeo                               | `201 Created`    |
+| `GET`    | `/videos`      | Lista vídeos (filtro opcional `?search=`)   | `200 OK` + JSON  |
+| `PUT`    | `/videos/:id`  | Atualiza um vídeo                           | `204 No Content` |
+| `DELETE` | `/videos/:id`  | Remove um vídeo                             | `204 No Content` |
+
+### Exemplos
+
+**Criar vídeo**
+
+```bash
+curl -X POST http://localhost:3333/videos \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Vídeo de Node", "description": "Descrição do vídeo", "duration": 180}'
+```
+
+**Listar vídeos** (a busca por título não diferencia maiúsculas de minúsculas)
+
+```bash
+curl "http://localhost:3333/videos?search=node"
+```
+
+**Atualizar vídeo**
+
+```bash
+curl -X PUT http://localhost:3333/videos/<id> \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Título atualizado", "description": "Nova descrição", "duration": 200}'
+```
+
+**Remover vídeo**
+
+```bash
+curl -X DELETE http://localhost:3333/videos/<id>
+```
+
+Se você usa o VS Code, também pode testar as rotas pelo arquivo [routes.http](routes.http) com a extensão **REST Client**.
+
+## Banco em memória
+
+O arquivo [database-memory.js](database-memory.js) implementa a mesma interface de `DatabasePostgresql`, armazenando os dados em um `Map`. Para usá-lo sem banco de dados, troque a importação em [server.js](server.js):
+
+```js
+import { DatabaseMemory } from './database-memory.js'
+
+const database = new DatabaseMemory()
+```
+
+> Os dados em memória são perdidos sempre que o servidor reinicia.
+
+## Deploy
+
+O projeto foi preparado para deploy no [Render](https://render.com). A porta é lida da variável `PORT` (padrão `3333`). Configure no serviço:
+
+- **Build Command:** `npm install`
+- **Start Command:** `node server.js`
+- **Variável de ambiente:** `DATABASE_URL`
+
+## Licença
+
+ISC
