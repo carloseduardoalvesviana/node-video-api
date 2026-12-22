@@ -1,0 +1,29 @@
+POST http://localhost:3333/videos
+Content-Type: application/json
+
+{
+    "title": "Video vue",
+    "description": "Video Description",
+    "duration": 180
+}
+
+###
+
+
+GET http://localhost:3333/videos?search=
+
+###
+
+
+PUT http://localhost:3333/videos/c7d43368-be0b-40b8-8ec9-411a9c5414de
+Content-Type: application/json
+
+{
+    "title": "Video Update",
+    "description": "Video Description - Update",
+    "duration": 189
+}
+
+###
+
+DELETE http://localhost:3333/videos/1c29c8e2-f615-4e40-8a1f-53fb7c3c68d5

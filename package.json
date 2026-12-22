@@ -1,0 +1,18 @@
+{
+  "name": "do-zero",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --env-file=.env --watch server.js",
+    "create-table": "node --env-file=.env create-table.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "fastify": "^5.12.10"
+  }
+}
