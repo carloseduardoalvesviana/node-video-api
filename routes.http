@@ -2,8 +2,8 @@ POST http://localhost:3333/videos
 Content-Type: application/json
 
 {
-    "title": "Video vue",
-    "description": "Video Description",
+    "title": "Video 01 - Node.js",
+    "description": "Nodejs is a framework",
     "duration": 180
 }
 
