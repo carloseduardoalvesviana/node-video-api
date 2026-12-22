@@ -1,5 +1,7 @@
 # Node do Zero — API de Vídeos
 
+https://node-video-api-773s.onrender.com
+
 API REST simples para cadastrar, listar, atualizar e remover vídeos, construída com **Node.js**, **Fastify** e **PostgreSQL** (via [Neon](https://neon.tech)).
 
 ## Tecnologias
