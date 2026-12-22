@@ -6,7 +6,7 @@ API REST simples para cadastrar, listar, atualizar e remover vídeos, construíd
 
 ## Tecnologias
 
-- [Node.js](https://nodejs.org) (ES Modules, `--watch` e `--env-file` nativos — requer Node 20.6+)
+- [Node.js](https://nodejs.org) (ES Modules, `--watch` e `--env-file` nativos — requer Node 20.6+; o projeto usa a versão definida em `.node-version`)
 - [Fastify](https://fastify.dev) — framework HTTP
 - [@neondatabase/serverless](https://github.com/neondatabase/serverless) — driver PostgreSQL serverless
 
@@ -14,12 +14,16 @@ API REST simples para cadastrar, listar, atualizar e remover vídeos, construíd
 
 ```
 .
-├── server.js               # Servidor Fastify e definição das rotas
-├── db.js                   # Conexão com o banco (Neon) via DATABASE_URL
-├── database-postgresql.js  # Camada de acesso a dados com PostgreSQL
-├── database-memory.js      # Alternativa em memória (sem banco), útil para testes
-├── create-table.js         # Script que (re)cria a tabela `videos`
-└── routes.http             # Exemplos de requisições (extensão REST Client)
+├── src/
+│   ├── server.js               # Inicializa o Fastify e registra as rotas
+│   ├── routes/
+│   │   └── videos-routes.js    # Rotas de vídeos (plugin Fastify)
+│   ├── db.js                   # Conexão com o banco (Neon) via DATABASE_URL
+│   ├── database-postgresql.js  # Camada de acesso a dados com PostgreSQL
+│   ├── database-memory.js      # Alternativa em memória (sem banco), útil para testes
+│   └── create-table.js         # Script que (re)cria a tabela `videos`
+├── routes.http                 # Exemplos de requisições (extensão REST Client)
+└── .node-version               # Versão do Node usada no projeto (24.19.0)
 ```
 
 ## Pré-requisitos
@@ -58,6 +62,16 @@ API REST simples para cadastrar, listar, atualizar e remover vídeos, construíd
 
    A API ficará disponível em `http://localhost:3333`.
 
+   Para rodar sem o modo watch, use `npm start` (nesse caso, as variáveis de ambiente precisam estar definidas no ambiente, pois o `.env` não é carregado).
+
+## Scripts
+
+| Script                 | Comando                                              |
+| ---------------------- | ---------------------------------------------------- |
+| `npm run dev`          | `node --env-file=.env --watch src/server.js`         |
+| `npm start`            | `node src/server.js`                                 |
+| `npm run create-table` | `node --env-file=.env src/create-table.js`           |
+
 ## Modelo de dados
 
 | Campo         | Tipo      | Descrição                     |
@@ -68,6 +82,8 @@ API REST simples para cadastrar, listar, atualizar e remover vídeos, construíd
 | `duration`    | `INTEGER` | Duração (em segundos)         |
 
 ## Rotas
+
+As rotas ficam em [src/routes/videos-routes.js](src/routes/videos-routes.js), um plugin Fastify registrado em [src/server.js](src/server.js) com `server.register(videosRoutes)`.
 
 | Método   | Rota           | Descrição                                   | Resposta         |
 | -------- | -------------- | ------------------------------------------- | ---------------- |
@@ -110,14 +126,16 @@ Se você usa o VS Code, também pode testar as rotas pelo arquivo [routes.http](
 
 ## Banco em memória
 
-O arquivo [database-memory.js](database-memory.js) implementa a mesma interface de `DatabasePostgresql`, armazenando os dados em um `Map`. Para usá-lo sem banco de dados, troque a importação em [server.js](server.js):
+O arquivo [src/database-memory.js](src/database-memory.js) implementa a mesma interface de `DatabasePostgresql`, armazenando os dados em um `Map`. Para usá-lo sem banco de dados, troque a importação em [src/routes/videos-routes.js](src/routes/videos-routes.js):
 
 ```js
-import { DatabaseMemory } from './database-memory.js'
+import { DatabaseMemory } from '../database-memory.js'
 
 const database = new DatabaseMemory()
 ```
 
+> Diferente da versão PostgreSQL, a busca por título no banco em memória **diferencia** maiúsculas de minúsculas.
+>
 > Os dados em memória são perdidos sempre que o servidor reinicia.
 
 ## Deploy
@@ -125,7 +143,7 @@ const database = new DatabaseMemory()
 O projeto foi preparado para deploy no [Render](https://render.com). A porta é lida da variável `PORT` (padrão `3333`). Configure no serviço:
 
 - **Build Command:** `npm install`
-- **Start Command:** `node server.js`
+- **Start Command:** `npm start`
 - **Variável de ambiente:** `DATABASE_URL`
 
 ## Licença
