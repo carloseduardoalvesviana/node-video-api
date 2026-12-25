@@ -7,6 +7,7 @@ await sql`
         id TEXT PRIMARY KEY,
         title TEXT,
         description TEXT,
+        url TEXT,
         duration INTEGER 
     );
 `

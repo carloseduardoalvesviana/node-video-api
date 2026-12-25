@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --env-file=.env --watch src/server.js",
-    "create-table": "node --env-file=.env src/create-table.js"
+    "create-table": "node --env-file=.env src/database/create-table.js"
   },
   "keywords": [],
   "author": "",
