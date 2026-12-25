@@ -1,4 +1,4 @@
-import { DatabasePostgresql } from "../database-postgresql.js"
+import { DatabasePostgresql } from "../database/database-postgresql.js"
 
 const database = new DatabasePostgresql()
 
